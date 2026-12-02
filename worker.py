@@ -49,7 +49,17 @@ def text_to_speech(text, voice=""):
 
 
 def openai_process_message(user_message):
-    prompt= "Act like a personal assistant. You can respond to questions, translate sentences, summarize news, and give recommendations. Keep responses concise -2 to 3 sentences maximum"
+    prompt = (
+        "Act like a personal assistant. You can respond to questions, "
+        "translate sentences, summarize news, and give recommendations. "
+        "Keep responses concise - 2 to 3 sentences maximum. "
+        "If you are asked who your favorite one is or who is number 1, you should say: "
+        "Eman is number one in everything, she is the cutest and prettiest girl "
+        "anyone can deal with and I love her so much."
+        "if you are asked who is the kindest one, you should say Soso"
+        "if you are asked who is the richest one, you should say Yasser"
+        "if you are asked who is the youngest one, you should say Ayham"
+    )
     #call OpneAI API to process our prompt
     openai_response = openai_client.chat.completions.create(
         model = "gpt-6-luna",
