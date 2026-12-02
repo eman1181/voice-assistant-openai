@@ -16,16 +16,41 @@ def index():
 
 @app.route('/speech-to-text', methods=['POST'])
 def speech_to_text_route():
-    return None
-
-
+    print("Processing Speech-to-text")
+    audio_binary = request.data #get user speech from their request
+    text = speech_to_text(audio_binary)
+    #return response bacl to user in JSON format
+    #app.response_class -> Create Json response
+    response = app.response_class(
+        response = json.dumps({'text':text}),
+        status = 200,
+        mimetype='application/json'
+    )
+    print(response)
+    print(response.data)
+    return response
 @app.route('/process-message', methods=['POST'])
 def process_prompt_route():
+    user_message = request.json['userMessage'] #get user's message from the request
+    print("user_message",user_message)
+    #get user prefrence voice from their request
+    voice = request.json['voice']
+    print('voice',voice)
+    #process user's msg and get response back frpm function
+    openai_response_text = openai_process_message(user_message)
+    #clean the response to remove empty lines
+    openai_response_text = os.linesep.join([s for s in openai_response_text.splitlines() if s])
+    #call text to speech to convert response of API to speech
+    openai_response_speech = text_to_speech(openai_response_text,voice)
+    #convert this speech to base64 string to be sent bacl in JSON
+    openai_response_speech = base64.b64encode(openai_response_speech).decode('utf-8')
+    #send a JSON response bacl to user contain msg response in text and speech
     response = app.response_class(
-        response=json.dumps({"openaiResponseText": None, "openaiResponseSpeech": None}),
+        response=json.dumps({"openaiResponseText": openai_response_text, "openaiResponseSpeech": openai_response_speech}),
         status=200,
         mimetype='application/json'
     )
+    print(response)
     return response
 
 
